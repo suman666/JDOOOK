@@ -286,7 +286,7 @@ def save_points(pin, delta):
             data = json.load(open(path))
         days = data.setdefault("days", {})
         day = days.setdefault(today, {})
-        item = day.setdefault("家居馆", {})
+        item = day.setdefault("京东家居馆", {})
         item["points"] = max(int(item.get("points", 0) or 0), int(delta))
         tmp = path + ".tmp"
         with open(tmp, "w", encoding="utf-8") as fh:
