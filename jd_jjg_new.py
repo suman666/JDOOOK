@@ -273,25 +273,30 @@ def describe(j):
 
 
 
+POINTS_FILE = "/ql/data/scripts/suman666_JDOOOK_main/cache/points.json"
+
+
 def save_points(pin, delta):
+    """活动积分单独存 points.json，避免被 account_common 的 _clean_scripts 清洗掉。"""
     try:
         if not pin or delta is None or delta <= 0:
             return
         import datetime
-        now = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=8)))
-        today = now.strftime("%Y%m%d")
-        path = "/ql/data/scripts/suman666_JDOOOK_main/cache/earnings/%s.json" % pin
+        today = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=8))).strftime("%Y%m%d")
         data = {}
-        if os.path.exists(path):
-            data = json.load(open(path))
+        if os.path.exists(POINTS_FILE):
+            try:
+                data = json.load(open(POINTS_FILE))
+            except Exception:
+                data = {}
         days = data.setdefault("days", {})
         day = days.setdefault(today, {})
-        item = day.setdefault("京东家居馆", {})
-        item["points"] = max(int(item.get("points", 0) or 0), int(delta))
-        tmp = path + ".tmp"
+        pinmap = day.setdefault(pin, {})
+        pinmap["京东家居馆"] = max(int(pinmap.get("京东家居馆", 0) or 0), int(delta))
+        tmp = POINTS_FILE + ".tmp"
         with open(tmp, "w", encoding="utf-8") as fh:
             json.dump(data, fh, ensure_ascii=False)
-        os.replace(tmp, path)
+        os.replace(tmp, POINTS_FILE)
     except Exception as exc:
         print("写积分失败：%s" % exc)
 
