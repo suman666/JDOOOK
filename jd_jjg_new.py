@@ -282,7 +282,7 @@ def save_points(pin, delta):
         if not pin or delta is None or delta <= 0:
             return
         import datetime
-        today = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=8))).strftime("%Y%m%d")
+        today = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=8))).strftime("%Y-%m-%d")
         data = {}
         if os.path.exists(POINTS_FILE):
             try:
