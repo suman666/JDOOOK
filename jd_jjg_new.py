@@ -272,6 +272,29 @@ def describe(j):
     return "code=%s %s" % (j.get("code"), j.get("msg") or "")
 
 
+
+def save_points(pin, delta):
+    try:
+        if not pin or delta is None or delta <= 0:
+            return
+        import datetime
+        now = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=8)))
+        today = now.strftime("%Y%m%d")
+        path = "/ql/data/scripts/suman666_JDOOOK_main/cache/earnings/%s.json" % pin
+        data = {}
+        if os.path.exists(path):
+            data = json.load(open(path))
+        days = data.setdefault("days", {})
+        day = days.setdefault(today, {})
+        item = day.setdefault("家居馆", {})
+        item["points"] = max(int(item.get("points", 0) or 0), int(delta))
+        tmp = path + ".tmp"
+        with open(tmp, "w", encoding="utf-8") as fh:
+            json.dump(data, fh, ensure_ascii=False)
+        os.replace(tmp, path)
+    except Exception as exc:
+        print("写积分失败：%s" % exc)
+
 def run_one(acc, extra):
     c = Ctx(acc, extra)
     tasks, main = c.query()
@@ -350,6 +373,10 @@ def run_one(acc, extra):
     tasks2, main2 = c.query()
     score2 = dig(main2, "availableScore")
     print("结束：积分 %s -> %s" % (score, score2))
+    try:
+        save_points(c.pt_pin, (int(score2 or 0) - int(score or 0)))
+    except Exception:
+        pass
 
 
 def main():
