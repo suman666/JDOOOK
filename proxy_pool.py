@@ -3,7 +3,6 @@
 
 import json
 import os
-import random
 import re
 import select
 import socket
@@ -15,9 +14,6 @@ import requests
 
 API_ENV = "JD_PROXY_API"
 HOT_LIMIT = 3
-# 火爆后逐步拉长等待（秒），最后一次用到重试用完；不再 3 次就跳过账号
-HOT_BACKOFF = (15, 30, 60, 120, 300, 300, 300)
-HOT_ATTEMPTS = 8
 _IP = re.compile(r"(\d{1,3}(?:\.\d{1,3}){3})")
 _PROXY = re.compile(r"^(\d{1,3}(?:\.\d{1,3}){3}):(\d{2,5})$")
 
@@ -113,7 +109,7 @@ class ProxyPool:
         denied = 0
         # 这一次请求自己数连续火爆。账号级计数会被同时跑的通用助力清掉，数不满 3 次就抛「请求失败」。
         local_hot = 0
-        for attempt in range(HOT_ATTEMPTS):
+        for _ in range(8):
             try:
                 result = func()
             except HotSkip:
@@ -132,12 +128,12 @@ class ProxyPool:
             if text is not None and watch_hot and "火爆" in text:
                 local_hot += 1
                 self.hot = local_hot
-                print(f"活动火爆（连续 {local_hot} 次，第 {attempt + 1}/{HOT_ATTEMPTS} 次请求）{_hot_note(text)}")
+                print(f"活动火爆（连续 {local_hot}/{HOT_LIMIT}）{_hot_note(text)}")
+                if local_hot >= HOT_LIMIT:
+                    raise HotSkip(f"连续火爆 {HOT_LIMIT} 次，跳过当前账号")
                 if self.enabled() and not self.bypass:
                     self.refresh("活动火爆，更换代理")
-                wait = HOT_BACKOFF[min(local_hot - 1, len(HOT_BACKOFF) - 1)]
-                print(f"等 {wait} 秒后再试，不跳过这个账号")
-                time.sleep(wait + random.uniform(0, wait * 0.25))
+                time.sleep(5)
                 continue
             if text:
                 local_hot = 0
@@ -145,7 +141,7 @@ class ProxyPool:
             return result
         if isinstance(last, Exception):
             raise last
-        raise RuntimeError(f"活动限流：重试 {HOT_ATTEMPTS} 次仍未成功，本次未完成，稍后可再跑")
+        raise HotSkip(f"连续火爆 {HOT_LIMIT} 次，跳过当前账号")
 
     def watch(self, text: str) -> bool:
         """响应里出现火爆时返回 True，调用方应重试。连续 3 次则跳过账号。"""
@@ -155,14 +151,12 @@ class ProxyPool:
             return False
         self.hot += 1
         note = _hot_note(text)
-        print(f"活动火爆（连续 {self.hot} 次）{note}")
-        if self.hot >= HOT_ATTEMPTS:
-            raise HotSkip(f"连续火爆 {HOT_ATTEMPTS} 次，跳过当前账号")
+        print(f"活动火爆（连续 {self.hot}/{HOT_LIMIT}）{note}")
+        if self.hot >= HOT_LIMIT:
+            raise HotSkip(f"连续火爆 {HOT_LIMIT} 次，跳过当前账号")
         if self.enabled() and not self.bypass:
             self.refresh("活动火爆，更换代理")
-        wait = HOT_BACKOFF[min(self.hot - 1, len(HOT_BACKOFF) - 1)]
-        print(f"等 {wait} 秒后再试，不跳过这个账号")
-        time.sleep(wait + random.uniform(0, wait * 0.25))
+        time.sleep(5)
         return True
 
     def revive(self, exc: BaseException) -> bool:
