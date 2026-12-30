@@ -175,6 +175,39 @@ details.log summary>span:first-child{overflow:hidden;text-overflow:ellipsis;whit
   th,td{padding:8px 8px;font-size:12px}
   .cmd{max-width:132px}
 }
+.fold>summary{cursor:pointer;list-style:none;outline:none}
+.fold>summary::-webkit-details-marker{display:none}
+.fold>summary h2{display:inline}
+
+/* == 移动端微调 2026-12-30 == */
+@media (max-width:820px){
+  body{font-size:13px}
+  .card{padding:13px 13px 12px;border-radius:14px}
+  .card h2{font-size:14.5px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .card h2 small{font-size:11.5px}
+  .grid4,.grid5{grid-template-columns:repeat(2,1fr);gap:8px}
+  .metric{padding:11px 12px!important;min-height:auto!important}
+  .metric .big,.metric b{font-size:25px!important;line-height:1.15}
+  .metric .lbl,.metric small{font-size:11px!important}
+  .cmp-row{grid-template-columns:82px 1fr 92px;gap:8px;margin:6px 0}
+  .cmp-num{font-size:12px}
+  th,td{font-size:11.8px;padding:7px 7px}
+}
+
+/* == 胶囊状态行 2026-12-30 == */
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 4px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:999px;
+      background:rgba(130,155,190,.10);border:1px solid rgba(130,155,190,.14);font-size:12px;color:var(--muted)}
+.chip b{font-size:13.5px;color:var(--text);font-variant-numeric:tabular-nums}
+.chip.ok{border-color:rgba(69,181,122,.35);background:rgba(69,181,122,.12)}
+.chip.bad{border-color:rgba(228,103,103,.35);background:rgba(228,103,103,.12)}
+.chip.mute{opacity:.75}
+
+/* == 间距修正 2026-12-30 == */
+.grid4,.grid5{margin-bottom:12px}
+.card + .card{margin-top:12px}
+.grid4 + .card,.grid5 + .card,.chips + .card{margin-top:12px}
+.card:last-child{margin-bottom:0}
 </style>
 </head>
 <body>
@@ -425,21 +458,20 @@ details.log summary>span:first-child{overflow:hidden;text-overflow:ellipsis;whit
     html += metricCard('今日红包', fmtMoney(td.total.red), 'red', '当日记录');
     html += metricCard('今日水滴', fmtInt(td.total.water)+'g', 'blue', '东东农场');
     html += metricCard('今日收获值', fmtInt(td.total.harvest), 'green', '种豆 / 守护豆田');
-    html += metricCard('今日积分', fmtInt(td.total.points), 'blue', '家居馆 / 活动积分');
     html += '</div>';
 
     var tc=p.task_completion||{};
     if(ts.available){
       var total=tc.total||ts.total_tasks||0, full=tc.success||0, fail=tc.fail||0, nr=tc.not_run||0, unk=tc.unknown||0;
       var pct=function(x){ return total?Math.round(x*100/total*10)/10:0; };
-      html += '<div class="card"><h2>今日任务完成情况 <small>按最新日志 · 已排除 '+((ts.excluded_tasks||[]).length)+' 个核查/服务任务</small></h2>';
-      html += '<div class="grid5">';
-      html += metricCard('有效任务', String(total), 'blue', '计入统计的京东任务');
-      html += metricCard('成功', String(full), 'green', '最新日志：成功');
-      html += metricCard('失败', String(fail), 'red', '最新日志：失败');
-      html += metricCard('未运行', String(nr), '', '今日无执行日志');
-      html += metricCard('未判定', String(unk), '', '无明确结局');
-      html += '</div>';
+      html += '<div class="card"><h2>任务完成 <small>最新日志口径</small></h2>';
+      html += '<div class="chips">'
+        + '<span class="chip">有效 <b>'+total+'</b></span>'
+        + '<span class="chip ok">成功 <b>'+full+'</b></span>'
+        + '<span class="chip '+(fail?'bad':'mute')+'">失败 <b>'+fail+'</b></span>'
+        + '<span class="chip mute">未运行 <b>'+nr+'</b></span>'
+        + (unk ? '<span class="chip mute">未判定 <b>'+unk+'</b></span>' : '')
+        + '</div>';
       html += '<div class="segbar">'+ (total? '<div class="seg s" style="width:'+pct(full)+'%"></div><div class="seg f" style="width:'+pct(fail)+'%"></div><div class="seg n" style="width:'+pct(nr)+'%"></div>':'') +'</div>';
       html += '<div class="legend"><span><i class="ldot" style="background:#45b57a"></i>成功 '+full+'</span><span><i class="ldot" style="background:#e46767"></i>失败 '+fail+'</span><span><i class="ldot" style="background:#3a4657"></i>未运行 '+nr+'</span></div>';
       html += '<div class="smallline"><span>按最新日志达成率 <b>'+num(tc.success_rate||0).toFixed(1)+'%</b></span><span>青龙调度统计（含重试）：今日执行 <b>'+fmtInt(ts.runs_total||0)+'</b> 次 · 成功 <b>'+fmtInt(ts.runs_success||0)+'</b> · 失败 <b>'+fmtInt(ts.runs_fail||0)+'</b></span></div>';
@@ -484,28 +516,37 @@ details.log summary>span:first-child{overflow:hidden;text-overflow:ellipsis;whit
   }
 
   function renderTasks(){
-    var p=state.payload, tasks=p.tasks||[], ts=p.tasks_summary||{};
+    var p=state.payload, tasks=p.tasks||[];
     var counts=filterCounts(tasks);
-    var html='<div class="grid5">';
-    html += metricCard('有效任务', String(counts.all), 'blue', '已排除核查/服务任务');
-    html += metricCard('成功', String(counts.success), 'green', '最新日志：成功');
-    html += metricCard('失败', String(counts.fail), 'red', '最新日志：失败');
-    html += metricCard('未运行', String(counts.notrun), '', '今日无执行');
-    html += metricCard('未判定', String(counts.unknown), '', '无明确结局');
+    var rows=tasks.filter(function(t){
+      var k=taskState(t).key;
+      if(state.taskFilter!=='all'&&k!==state.taskFilter) return false;
+      var q=(state.taskQuery||'').toLowerCase();
+      if(q&&(t.name||'').toLowerCase().indexOf(q)<0) return false;
+      return true;
+    });
+    var html='<div class="chips">';
+    html += '<span class="chip">有效 <b>'+counts.all+'</b></span>';
+    html += '<span class="chip ok">成功 <b>'+counts.success+'</b></span>';
+    html += '<span class="chip '+(counts.fail?'bad':'mute')+'">失败 <b>'+counts.fail+'</b></span>';
+    html += '<span class="chip mute">未运行 <b>'+counts.notrun+'</b></span>';
+    if(counts.unknown) html += '<span class="chip mute">未判定 <b>'+counts.unknown+'</b></span>';
     html += '</div>';
-    html += '<div class="card"><h2>任务明细 <small>'+counts.all+' 条 · 按最新日志结果</small></h2>';
+    html += '<div class="card"><details class="fold"><summary><h2 style="display:inline">任务明细 <small>'+counts.all+' 条 · 点开展开</small></h2></summary>';
     html += '<div class="filterbar">';
-    [['all','全部 '+counts.all],['success','成功 '+counts.success],['fail','失败 '+counts.fail],['notrun','未运行 '+counts.notrun],['unknown','未判定 '+counts.unknown]].forEach(function(x){ html += '<button class="fbtn'+(state.taskFilter===x[0]?' on':'')+'" data-f="'+x[0]+'" type="button">'+esc(x[1])+'</button>'; });
-    html += '<input id="taskSearch" class="searchbox" placeholder="搜索任务名…" value="'+esc(state.taskQuery)+'">';
+    [['all','全部 '+counts.all],['fail','失败 '+counts.fail],['notrun','未运行 '+counts.notrun],['success','成功 '+counts.success]].forEach(function(x){ html += '<button class="fbtn'+(state.taskFilter===x[0]?' on':'')+'" data-f="'+x[0]+'" type="button">'+esc(x[1])+'</button>'; });
+    html += '<input id="taskSearch" class="searchbox" placeholder="搜索任务名…" value="'+esc(state.taskQuery||'')+'">';
     html += '</div>';
-    var q=state.taskQuery.toLowerCase(); var shown=tasks.filter(function(t){ if(state.taskFilter!=='all'&&taskState(t).key!==state.taskFilter) return false; if(q&&(t.name||'').toLowerCase().indexOf(q)<0) return false; return true; });
-    html += '<div class="tablewrap"><table><thead><tr><th>任务</th><th>状态</th><th class="num">调度次</th><th class="num">调度成</th><th class="num">调度败</th><th class="num">今日京豆</th><th>最后执行</th><th>最近结果</th></tr></thead><tbody>';
-    shown.forEach(function(t){ var st=taskState(t); html += '<tr><td><div>'+esc(t.name||'—')+'</div><div class="cmd">'+esc(t.command||'')+'</div></td><td><span class="pill '+st.cls+'">'+esc(st.label)+'</span></td><td class="num">'+fmtInt(t.today_runs||0)+'</td><td class="num">'+fmtInt(t.today_success||0)+'</td><td class="num">'+fmtInt(t.today_fail||0)+'</td><td class="num">'+fmtInt(t.today_beans||0)+'</td><td class="cmd">'+esc(t.last_exec||t.last_log_time||'—')+'</td><td class="cmd">'+(t.last_result?esc(t.last_result)+(t.last_duration_sec?' · '+fmtInt(t.last_duration_sec)+'s':''):'—')+'</td></tr>'; });
-    html += '</tbody></table></div></div>';
-    if(ts.excluded_tasks&&ts.excluded_tasks.length) html += '<div class="card"><h2>已排除的核查/服务任务 <small>'+ts.excluded_tasks.length+' 个，不计入完成率</small></h2><div class="smallline">'+ts.excluded_tasks.map(function(x){return '<span>'+esc(x.name)+'</span>';}).join('')+'</div></div>';
+    html += '<div class="tablewrap"><table><thead><tr><th>任务</th><th>状态</th><th class="num">今日京豆</th><th>最近结果</th></tr></thead><tbody>';
+    rows.forEach(function(t){ var st=taskState(t);
+      html += '<tr><td><div>'+esc(t.name||'—')+'</div><div class="cmd" title="'+esc(t.command||'')+'">'+esc(String(t.command||'').split('/').pop()||'')+'</div></td>'
+            + '<td><span class="pill '+st.cls+'">'+esc(st.label)+'</span></td>'
+            + '<td class="num">'+fmtInt(t.today_beans||0)+'</td>'
+            + '<td class="cmd" title="'+esc(t.last_exec||t.last_log_time||'')+'">'+(t.last_result?esc(t.last_result)+(t.last_duration_sec?' · '+fmtInt(t.last_duration_sec)+'s':''):'—')+'</td></tr>'; });
+    html += '</tbody></table></div></details></div>';
     $('tab-tasks').innerHTML=html;
     Array.prototype.forEach.call($('tab-tasks').querySelectorAll('.fbtn'), function(b){ b.addEventListener('click', function(){ state.taskFilter=b.getAttribute('data-f'); renderTasks(); }); });
-    var si=$('taskSearch'); if(si){ si.addEventListener('input', function(){ state.taskQuery=si.value; renderTasks(); si.focus(); }); }
+    var si=$('taskSearch'); if(si){ si.addEventListener('input', function(){ state.taskQuery=si.value; renderTasks(); }); }
   }
 
   function renderActivity(){
@@ -521,11 +562,24 @@ details.log summary>span:first-child{overflow:hidden;text-overflow:ellipsis;whit
   }
 
   function renderLogs(){
-    var p=state.payload, logs=p.logs||[], lo=p.log_overview||{};
-    var html='<div class="grid4">'+metricCard('日志条数',String(lo.total!=null?lo.total:logs.length),'blue','最近日志快照')+metricCard('日志显示成功',String(lo.success||0),'green','')+metricCard('日志显示失败',String(lo.fail||0),'red','')+metricCard('未判定',String(lo.unknown||0),'','')+'</div>';
-    html += '<div class="card"><h2>最近任务日志 <small>'+logs.length+' 条（已排除核查/面板日志）</small></h2>';
-    if(!logs.length) html += '<div class="empty">暂无 JDOOOK 任务日志。</div>';
-    logs.forEach(function(l){ var tag=(l.result==='成功'?'<span class="pill ok">成功</span>':(l.result==='失败'?'<span class="pill bad">失败</span>':'<span class="pill mute">—</span>')); html += '<details class="log"><summary><span>'+esc(l.source||'')+' / '+esc(l.file||'')+' '+tag+'</span><span class="logmeta">'+esc(l.mtime||'')+(l.duration_sec?' · '+fmtInt(l.duration_sec)+'s':'')+'</span></summary><pre class="logbody">'+esc(l.tail||'')+'</pre></details>'; });
+    var p=state.payload, logs=(p.logs||[]).slice();
+    var lo=p.log_overview||{};
+    var bad=logs.filter(function(l){ return l.result==='失败'; });
+    var shown=(bad.length?bad:logs).slice(0,12);
+    var html='<div class="chips">'
+      +'<span class="chip">日志 <b>'+(lo.total!=null?lo.total:logs.length)+'</b></span>'
+      +'<span class="chip ok">成功 <b>'+(lo.success||0)+'</b></span>'
+      +'<span class="chip '+((lo.fail||0)?'bad':'mute')+'">失败 <b>'+(lo.fail||0)+'</b></span>'
+      +'<span class="chip mute">未判定 <b>'+(lo.unknown||0)+'</b></span></div>';
+    html += '<div class="card"><h2>最近日志 <small>'+(bad.length?'优先显示失败的 ':'')+shown.length+' 条</small></h2>';
+    if(!shown.length) html += '<div class="empty">暂无日志。</div>';
+    shown.forEach(function(l){
+      var tag=(l.result==='成功'?'<span class="pill ok">成功</span>':(l.result==='失败'?'<span class="pill bad">失败</span>':'<span class="pill mute">—</span>'));
+      var fname=String(l.file||'').replace(/^\d{4}-\d\d-\d\d-/,'').replace(/\.log$/,'');
+      html += '<details class="log"><summary><span title="'+esc((l.source||'')+' / '+(l.file||''))+'">'+esc(fname)+' '+tag+'</span>'
+            + '<span class="logmeta">'+esc(l.mtime||'')+(l.duration_sec?' · '+fmtInt(l.duration_sec)+'s':'')+'</span></summary>'
+            + '<pre class="logbody">'+esc(l.tail||'')+'</pre></details>';
+    });
     html += '</div>'; $('tab-logs').innerHTML=html;
   }
 
