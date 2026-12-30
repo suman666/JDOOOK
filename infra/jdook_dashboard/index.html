@@ -133,7 +133,7 @@ pre.logbody{margin:0;padding:13px 14px;white-space:pre-wrap;word-break:break-wor
 
 /* ==== 账号对比可视化（新增） ==== */
 .cmp-wrap{display:grid;gap:18px}
-.cmp-legend{display:flex;flex-wrap:wrap;gap:14px;margin:2px 0 6px}
+.cmp-legend{display:flex;flex-wrap:wrap;gap:8px 16px;margin:2px 0 8px}
 .cmp-legend span{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted)}
 .cmp-dot{width:10px;height:10px;border-radius:50%;display:inline-block}
 .cmp-svg{width:100%;height:auto;display:block}
@@ -216,6 +216,11 @@ details.log summary>span:first-child{overflow:hidden;text-overflow:ellipsis;whit
 .chip[data-f]{cursor:pointer;transition:transform .12s ease,background .12s ease,border-color .12s ease}
 .chip[data-f]:hover{transform:translateY(-1px);background:rgba(79,141,247,.16);border-color:rgba(79,141,247,.38)}
 .chip.on{background:rgba(79,141,247,.22);border-color:rgba(79,141,247,.55);color:var(--text)}
+
+.mico{display:inline-flex;align-items:center;justify-content:center;color:var(--muted);opacity:.9}
+.mico svg{width:15px;height:15px}
+.metric.orange .mico{color:var(--orange)}.metric.green .mico{color:var(--green)}
+.metric.blue .mico{color:var(--blue)}.metric.red .mico{color:var(--red)}
 </style>
 </head>
 <body>
@@ -330,22 +335,16 @@ details.log summary>span:first-child{overflow:hidden;text-overflow:ellipsis;whit
   }
   function metricIcon(label){
     var s=String(label||'');
-    if(s.indexOf('京豆')>=0) return '🫘';
-    if(s.indexOf('红包')>=0) return '🧧';
-    if(s.indexOf('水滴')>=0) return '💧';
-    if(s.indexOf('收获')>=0) return '🌱';
-    if(s.indexOf('成功')>=0) return '✅';
-    if(s.indexOf('失败')>=0) return '❌';
-    if(s.indexOf('未运行')>=0) return '⏸️';
-    if(s.indexOf('未判定')>=0) return '❔';
-    if(s.indexOf('活动')>=0) return '🎯';
-    if(s.indexOf('日志')>=0) return '📜';
-    if(s.indexOf('归档')>=0) return '🗂️';
-    if(s.indexOf('记录天数')>=0) return '📅';
-    if(s.indexOf('日均')>=0) return '📈';
-    if(s.indexOf('有效任务')>=0) return '📋';
-    return '•';
+    var p='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">';
+    if(s.indexOf('京豆')>=0) return p+'<circle cx="12" cy="12" r="8"/><path d="M9 12h6M12 9v6"/></svg>';
+    if(s.indexOf('红包')>=0) return p+'<rect x="3.5" y="6" width="17" height="12" rx="2.5"/><path d="M3.5 10h17"/><path d="M12 10v8"/></svg>';
+    if(s.indexOf('水滴')>=0) return p+'<path d="M12 3.5c3.4 3.8 5.5 6.6 5.5 9.2A5.5 5.5 0 0 1 12 18.2a5.5 5.5 0 0 1-5.5-5.5c0-2.6 2.1-5.4 5.5-9.2z"/></svg>';
+    if(s.indexOf('收获')>=0) return p+'<path d="M12 20V9"/><path d="M12 9c0-3 2.2-5 5-5 0 3-2.2 5-5 5z"/><path d="M12 13c0-2.6-1.9-4.5-4.5-4.5 0 2.6 1.9 4.5 4.5 4.5z"/></svg>';
+    if(s.indexOf('成功')>=0) return p+'<circle cx="12" cy="12" r="8.5"/><path d="M8.5 12.2l2.4 2.4 4.6-4.9"/></svg>';
+    if(s.indexOf('失败')>=0) return p+'<circle cx="12" cy="12" r="8.5"/><path d="M9.2 9.2l5.6 5.6M14.8 9.2l-5.6 5.6"/></svg>';
+    return p+'<circle cx="12" cy="12" r="7"/></svg>';
   }
+
   function metricCard(label,value,tone,caption){ return '<div class="metric '+esc(tone||'')+'"><div class="lbl"><span class="mico">'+metricIcon(label)+'</span>'+esc(label)+'</div><div class="val">'+esc(value)+'</div><div class="cap">'+esc(caption||'')+'</div></div>'; }
 
   function _pinLabel(a){ return (a && (a.nickname||a.pin)) ? esc(a.nickname||a.pin) : '—'; }
@@ -360,7 +359,7 @@ details.log summary>span:first-child{overflow:hidden;text-overflow:ellipsis;whit
     var colors=_pickColors();
 
     // ---- 1) 趋势折线 ----
-    var W=740,H=210,PL=42,PR=14,PT=14,PB=26;
+    var W=740,H=220,PL=44,PR=42,PT=16,PB=28;
     var series=list.map(function(a,idx){
       return {pin:a.pin,name:(a.nickname||a.pin),color:colors[idx%colors.length],
               vals:dates.map(function(d){ return num(dayTotal(d,[a.pin]).total.beans); })};
@@ -369,13 +368,14 @@ details.log summary>span:first-child{overflow:hidden;text-overflow:ellipsis;whit
     maxV=Math.ceil(maxV*1.15);
     function X(idx){ return PL+(W-PL-PR)*(dates.length<=1?0:idx/(dates.length-1)); }
     function Y(v){ return PT+(H-PT-PB)*(1-(v/maxV)); }
-    var svg='<svg class="cmp-svg" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" role="img" aria-label="近14天各账号京豆趋势">';
+    var svg='<svg class="cmp-svg" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="近14天各账号京豆趋势">';
     for(i=0;i<=4;i++){ var gy=PT+(H-PT-PB)*(i/4), gv=Math.round(maxV*(1-i/4));
       svg+='<line class="grid" x1="'+PL+'" y1="'+gy.toFixed(1)+'" x2="'+(W-PR)+'" y2="'+gy.toFixed(1)+'"/>';
       svg+='<text class="axis" x="4" y="'+(gy+3.5).toFixed(1)+'">'+fmtInt(gv)+'</text>';
     }
     dates.forEach(function(d,idx){ if(idx%2===0||idx===dates.length-1){
-      svg+='<text class="axis" x="'+X(idx).toFixed(1)+'" y="'+(H-8)+'" text-anchor="middle">'+d.slice(5)+'</text>'; } });
+      var anc=(idx>=dates.length-2)?'end':'middle';
+      svg+='<text class="axis" x="'+X(idx).toFixed(1)+'" y="'+(H-8)+'" text-anchor="'+anc+'">'+d.slice(5)+'</text>'; } });
     series.forEach(function(s){
       var pts=s.vals.map(function(v,idx){ return X(idx).toFixed(1)+','+Y(v).toFixed(1); }).join(' ');
       svg+='<polyline points="'+pts+'" stroke="'+s.color+'"/>';
@@ -471,11 +471,11 @@ details.log summary>span:first-child{overflow:hidden;text-overflow:ellipsis;whit
     var trendDates=[]; for(var i=13;i>=0;i--) trendDates.push(shiftDate(todayStr,-i));
     var tseries=trendDates.map(function(d){return {date:d,beans:dayTotal(d,sp).total.beans};});
     var maxB=Math.max.apply(null,tseries.map(function(x){return x.beans;}).concat([1]));
+    html += renderAccountCompare(todayStr, sp);
     html += '<div class="card"><h2>近 14 天京豆 <small>'+(state.selected==='all'?'全部账号合计':'当前账号')+'</small></h2><div class="bars">';
     tseries.forEach(function(x){ var h=maxB?Math.max(0,Math.round(x.beans/maxB*100)):0;
       html += '<div class="barcol"><div class="barval">'+(x.beans?fmtInt(x.beans):'0')+'</div><div class="bartrack"><div class="barfill" style="height:'+h+'%"></div></div><div class="axis">'+fmtDate(x.date)+'</div></div>'; });
     html += '</div></div>';
-    html += renderAccountCompare(todayStr, sp);
 
     var tc=p.task_completion||{};
     if(ts.available){
@@ -576,13 +576,20 @@ details.log summary>span:first-child{overflow:hidden;text-overflow:ellipsis;whit
   function renderLogs(){
     var p=state.payload, logs=(p.logs||[]).slice();
     var lo=p.log_overview||{};
-    var bad=logs.filter(function(l){ return l.result==='失败'; });
-    var shown=(bad.length?bad:logs).slice(0,12);
+    var lf2=state.logFilter||'all';
+    var pool=lf2==='all'?logs:logs.filter(function(l){
+      if(lf2==='success') return l.result==='成功';
+      if(lf2==='fail') return l.result==='失败';
+      return l.result!=='成功'&&l.result!=='失败';
+    });
+    if(lf2==='all'){ var bad0=logs.filter(function(l){ return l.result==='失败'; }); if(bad0.length) pool=bad0.concat(pool.filter(function(l){return l.result!=='失败';})); }
+    var shown=pool.slice(0,12);
+    var lf=state.logFilter||'all', pick=function(k){ return state.logFilter===k?' on':''; };
     var html='<div class="chips">'
-      +'<span class="chip">日志 <b>'+(lo.total!=null?lo.total:logs.length)+'</b></span>'
-      +'<span class="chip ok">成功 <b>'+(lo.success||0)+'</b></span>'
-      +'<span class="chip '+((lo.fail||0)?'bad':'mute')+'">失败 <b>'+(lo.fail||0)+'</b></span>'
-      +'<span class="chip mute">未判定 <b>'+(lo.unknown||0)+'</b></span></div>';
+      +'<span class="chip'+pick('all')+'" data-f="all">全部 <b>'+(lo.total!=null?lo.total:logs.length)+'</b></span>'
+      +'<span class="chip ok'+pick('success')+'" data-f="success">成功 <b>'+(lo.success||0)+'</b></span>'
+      +'<span class="chip '+((lo.fail||0)?'bad':'mute')+pick('fail')+'" data-f="fail">失败 <b>'+(lo.fail||0)+'</b></span>'
+      +'<span class="chip mute'+pick('unknown')+'" data-f="unknown">未判定 <b>'+(lo.unknown||0)+'</b></span></div>';
     html += '<div class="card"><h2>最近日志 <small>'+(bad.length?'优先显示失败的 ':'')+shown.length+' 条</small></h2>';
     if(!shown.length) html += '<div class="empty">暂无日志。</div>';
     shown.forEach(function(l){
@@ -593,6 +600,9 @@ details.log summary>span:first-child{overflow:hidden;text-overflow:ellipsis;whit
             + '<pre class="logbody">'+esc(l.tail||'')+'</pre></details>';
     });
     html += '</div>'; $('tab-logs').innerHTML=html;
+    Array.prototype.forEach.call($('tab-logs').querySelectorAll('.chip[data-f]'), function(b){
+      b.addEventListener('click', function(){ state.logFilter=b.getAttribute('data-f'); renderLogs(); });
+    });
   }
 
   function buildSummaryText(){
