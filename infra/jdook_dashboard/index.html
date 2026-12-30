@@ -468,6 +468,15 @@ details.log summary>span:first-child{overflow:hidden;text-overflow:ellipsis;whit
     html += metricCard('今日收获值', fmtInt(td.total.harvest), 'green', '种豆 / 守护豆田');
     html += '</div>';
 
+    var trendDates=[]; for(var i=13;i>=0;i--) trendDates.push(shiftDate(todayStr,-i));
+    var tseries=trendDates.map(function(d){return {date:d,beans:dayTotal(d,sp).total.beans};});
+    var maxB=Math.max.apply(null,tseries.map(function(x){return x.beans;}).concat([1]));
+    html += '<div class="card"><h2>近 14 天京豆 <small>'+(state.selected==='all'?'全部账号合计':'当前账号')+'</small></h2><div class="bars">';
+    tseries.forEach(function(x){ var h=maxB?Math.max(0,Math.round(x.beans/maxB*100)):0;
+      html += '<div class="barcol"><div class="barval">'+(x.beans?fmtInt(x.beans):'0')+'</div><div class="bartrack"><div class="barfill" style="height:'+h+'%"></div></div><div class="axis">'+fmtDate(x.date)+'</div></div>'; });
+    html += '</div></div>';
+    html += renderAccountCompare(todayStr, sp);
+
     var tc=p.task_completion||{};
     if(ts.available){
       var total=tc.total||ts.total_tasks||0, full=tc.success||0, fail=tc.fail||0, nr=tc.not_run||0, unk=tc.unknown||0;
@@ -497,8 +506,7 @@ details.log summary>span:first-child{overflow:hidden;text-overflow:ellipsis;whit
     html += '</div></div>';
 
 
-    html += renderAccountCompare(todayStr, sp);
-
+    
     var top=Object.keys(td.activities).map(function(n){return {name:n,m:td.activities[n]};}).filter(function(x){return x.m.beans||x.m.red||x.m.water||x.m.harvest;}).sort(function(a,b){return (b.m.beans-a.m.beans)||(b.m.red-a.m.red)||(b.m.water-a.m.water);}).slice(0,10);
     html += '<div class="card"><h2>今日 Top 10 活动 <small>'+countActivity(td.activities)+' 项活跃</small></h2>';
     if(top.length){ var maxTop=Math.max.apply(null,top.map(function(x){return x.m.beans;}).concat([1])); html += '<div class="hbars">';
@@ -635,7 +643,17 @@ details.log summary>span:first-child{overflow:hidden;text-overflow:ellipsis;whit
   refreshBtn.addEventListener('click', function(){ refreshBtn.disabled=true; refreshBtn.textContent='刷新中…'; loadData(state.password).catch(function(err){ alert(err.message); }).finally(function(){ refreshBtn.disabled=false; refreshBtn.textContent='刷新'; }); });
   lockForm.addEventListener('submit', function(e){ e.preventDefault(); try{ var payload=window.JDOOK_DECRYPT(state.pendingWrapper,passEl.value); state.payload=payload; state.password=passEl.value; state.pendingWrapper=null; lockEl.classList.add('hide'); lockErr.textContent=''; render(); }catch(err){ lockErr.textContent='密码不正确，请重试。'; } });
   loadData('').catch(function(err){ lockErr.textContent=err.message; lockEl.classList.remove('hide'); passEl.focus(); });
-  setInterval(function(){ if(document.hidden||!state.payload) return; loadData(state.password).then(function(){ var lt=$('liveText'); if(lt) lt.textContent='自动刷新：每 30 秒（已刷新 '+new Date().toLocaleTimeString('zh-CN',{hour12:false})+'）'; }).catch(function(){}); }, 30000);
+  var _lastTouch=0;
+  ['scroll','click','touchstart','keydown'].forEach(function(ev){ window.addEventListener(ev, function(){ _lastTouch=Date.now(); }, {passive:true}); });
+  setInterval(function(){
+    if(document.hidden||!state.payload) return;
+    if(Date.now()-_lastTouch < 90000) return;   // 用户 90 秒内操作过，先别打扰
+    var sy=window.scrollY;
+    loadData(state.password).then(function(){
+      window.scrollTo(0, sy);                  // 刷新后保持原位置
+      var lt=$('liveText'); if(lt) lt.textContent='自动刷新：每 30 秒（已刷新 '+new Date().toLocaleTimeString('zh-CN',{hour12:false})+'）';
+    }).catch(function(){});
+  }, 30000);
 })();
 </script>
 </body>
