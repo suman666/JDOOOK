@@ -208,6 +208,10 @@ details.log summary>span:first-child{overflow:hidden;text-overflow:ellipsis;whit
 .card + .card{margin-top:12px}
 .grid4 + .card,.grid5 + .card,.chips + .card{margin-top:12px}
 .card:last-child{margin-bottom:0}
+
+/* == 小字行不折行 2026-12-30 == */
+.smallline{display:flex;flex-wrap:wrap;gap:6px 14px;line-height:1.6}
+.smallline span{white-space:nowrap}
 </style>
 </head>
 <body>
@@ -474,7 +478,7 @@ details.log summary>span:first-child{overflow:hidden;text-overflow:ellipsis;whit
         + '</div>';
       html += '<div class="segbar">'+ (total? '<div class="seg s" style="width:'+pct(full)+'%"></div><div class="seg f" style="width:'+pct(fail)+'%"></div><div class="seg n" style="width:'+pct(nr)+'%"></div>':'') +'</div>';
       html += '<div class="legend"><span><i class="ldot" style="background:#45b57a"></i>成功 '+full+'</span><span><i class="ldot" style="background:#e46767"></i>失败 '+fail+'</span><span><i class="ldot" style="background:#3a4657"></i>未运行 '+nr+'</span></div>';
-      html += '<div class="smallline"><span>按最新日志达成率 <b>'+num(tc.success_rate||0).toFixed(1)+'%</b></span><span>青龙调度统计（含重试）：今日执行 <b>'+fmtInt(ts.runs_total||0)+'</b> 次 · 成功 <b>'+fmtInt(ts.runs_success||0)+'</b> · 失败 <b>'+fmtInt(ts.runs_fail||0)+'</b></span></div>';
+      html += '<div class="smallline"><span>按最新日志达成率 <b>'+num(tc.success_rate||0).toFixed(1)+'%</b></span><span>调度：<b>'+fmtInt(ts.runs_total||0)+'</b> 次 · 成功 <b>'+fmtInt(ts.runs_success||0)+'</b> · 失败 <b>'+fmtInt(ts.runs_fail||0)+'</b></span></div>';
       var ex=(ts.excluded_tasks||[]).map(function(x){return x.name;}).join('、');
       html += '<div class="excluded">已排除：'+esc(ex||'无')+'</div></div>';
     } else {
