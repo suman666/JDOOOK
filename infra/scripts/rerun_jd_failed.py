@@ -476,6 +476,17 @@ def task_policies():
     return profiles if isinstance(profiles, dict) else {}
 
 
+def task_limits():
+    """看门狗阈值表里的 limits_min：{"152": 90, ...}（分钟）。"""
+    try:
+        with open(LIMITS_FILE, encoding="utf-8") as fh:
+            data = json.load(fh)
+    except (OSError, ValueError):
+        return {}
+    limits = (data or {}).get("limits_min") or {}
+    return limits if isinstance(limits, dict) else {}
+
+
 def long_wait_ids():
     """长期任务（profile=long_wait）：长跑是常态。
 
@@ -797,8 +808,15 @@ def main():
         conf = task_policies().get(str(tid))
         conf = conf if isinstance(conf, dict) else {}
         run_timeout = int(args.run_timeout)
+        limits = task_limits()
+        try:
+            task_limit = int(limits.get(str(tid)) or 0)
+        except (TypeError, ValueError):
+            task_limit = 0
+        # 单任务超时跟随看门狗阈值：否则 30 分钟会把 60-90 分钟的正常长跑砍断
+        if task_limit:
+            run_timeout = max(run_timeout, task_limit * 60 + 120)
         if str(conf.get("profile") or "") == "long_wait":
-            # 长期任务手动补跑时，默认 30 分钟会把正常长跑截断，按它的硬顶放宽
             run_timeout = max(run_timeout, int(conf.get("hard_cap_min") or 0) * 60)
         ok, info = run_one(token, task, run_timeout)
         if ok:
