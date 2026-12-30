@@ -387,6 +387,16 @@ details.log summary>span:first-child{overflow:hidden;text-overflow:ellipsis;whit
              +'<ellipse cx="9.2" cy="12.6" rx="2.3" ry="1.6" transform="rotate(-32 9.2 12.6)" fill="currentColor"/>'
              +'<ellipse cx="14.8" cy="12.6" rx="2.3" ry="1.6" transform="rotate(32 14.8 12.6)" fill="currentColor"/>'
              +'<ellipse cx="12" cy="5.2" rx="1.9" ry="2.6" fill="currentColor"/></svg>';
+    if(s.indexOf('累计')>=0)
+      return w+'<circle cx="12" cy="9" r="5.2" fill="currentColor"/><path d="M4.4 20c1.4-3.2 4.2-5 7.6-5s6.2 1.8 7.6 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
+    if(s.indexOf('日均')>=0 || s.indexOf('平均')>=0)
+      return w+'<path d="M4 16.5l4.2-5.2 3.4 3 4.2-6 4.2 3.4" stroke="currentColor" stroke-width="1.9" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    if(s.indexOf('活动')>=0)
+      return w+'<rect x="3.6" y="5.4" width="16.8" height="15" rx="2.6" stroke="currentColor" stroke-width="1.7"/>'
+             +'<path d="M3.6 10h16.8M8.4 3.6v3.6M15.6 3.6v3.6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>';
+    if(s.indexOf('天数')>=0 || s.indexOf('记录')>=0 || s.indexOf('范围')>=0)
+      return w+'<circle cx="12" cy="12" r="8.2" stroke="currentColor" stroke-width="1.7"/>'
+             +'<path d="M12 7.4V12l3.2 2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>';
     if(s.indexOf('失败')>=0)
       return w+'<circle cx="12" cy="12" r="8.4" fill="currentColor"/>'
              +'<path d="M9.5 9.5l5 5M14.5 9.5l-5 5" stroke="'+bg+'" stroke-width="1.9" stroke-linecap="round"/></svg>';
@@ -410,8 +420,8 @@ details.log summary>span:first-child{overflow:hidden;text-overflow:ellipsis;whit
     var colors=_pickColors();
 
     // ---- 1) 趋势折线 ----
-    var DAYW=48;
-    var W=Math.max(360, dates.length*DAYW+44+42), H=250, PL=44, PR=42, PT=18, PB=30;
+    var DAYW=36;
+    var W=Math.max(300, dates.length*DAYW+34+20), H=250, PL=34, PR=20, PT=18, PB=30;
     var series=list.map(function(a,idx){
       return {pin:a.pin,name:(a.nickname||a.pin),color:colors[idx%colors.length],
               vals:dates.map(function(d){ return num(dayTotal(d,[a.pin]).total.beans); })};
@@ -586,34 +596,40 @@ details.log summary>span:first-child{overflow:hidden;text-overflow:ellipsis;whit
   function renderTasks(){
     var p=state.payload, tasks=p.tasks||[];
     var counts=filterCounts(tasks);
+    var q=(state.taskQuery||'').toLowerCase();
     var rows=tasks.filter(function(t){
       var k=taskState(t).key;
-      if(state.taskFilter!=='all'&&k!==state.taskFilter) return false;
-      var q=(state.taskQuery||'').toLowerCase();
-      if(q&&(t.name||'').toLowerCase().indexOf(q)<0) return false;
+      if(state.taskFilter!=='all' && k!==state.taskFilter) return false;
+      if(q && (t.name||'').toLowerCase().indexOf(q)<0) return false;
       return true;
     });
-    var html='<div class="chips">';
-    html += '<span class="chip">有效 <b>'+counts.all+'</b></span>';
-    html += '<span class="chip ok">成功 <b>'+counts.success+'</b></span>';
-    html += '<span class="chip '+(counts.fail?'bad':'mute')+'">失败 <b>'+counts.fail+'</b></span>';
-    html += '<span class="chip mute">未运行 <b>'+counts.notrun+'</b></span>';
-    if(counts.unknown) html += '<span class="chip mute">未判定 <b>'+counts.unknown+'</b></span>';
-    html += '</div>';
-    html += '<div class="card"><h2>任务明细 <small>'+counts.all+' 条</small></h2>';
-    html += '<div class="filterbar">';
-    html += '<input id="taskSearch" class="searchbox" placeholder="搜索任务名…" value="'+esc(state.taskQuery||'')+'">';
-    html += '</div>';
+    var pk=function(k){ return state.taskFilter===k ? ' on' : ''; };
+    var html='<div class="chips">'
+      + '<span class="chip'+pk('all')+'" data-f="all">有效 <b>'+counts.all+'</b></span>'
+      + '<span class="chip ok'+pk('success')+'" data-f="success">成功 <b>'+counts.success+'</b></span>'
+      + '<span class="chip '+(counts.fail?'bad':'mute')+pk('fail')+'" data-f="fail">失败 <b>'+counts.fail+'</b></span>'
+      + '<span class="chip mute'+pk('notrun')+'" data-f="notrun">未运行 <b>'+counts.notrun+'</b></span>'
+      + (counts.unknown ? '<span class="chip mute'+pk('unknown')+'" data-f="unknown">未判定 <b>'+counts.unknown+'</b></span>' : '')
+      + '</div>';
+    html += '<div class="card"><h2>任务明细 <small>'+rows.length+' / '+counts.all+' 条</small></h2>';
+    html += '<div class="filterbar"><input id="taskSearch" class="searchbox" placeholder="搜索任务名…" value="'+esc(state.taskQuery||'')+'"></div>';
     html += '<div class="tablewrap"><table><thead><tr><th>任务</th><th>状态</th><th class="num">今日京豆</th><th>最近结果</th></tr></thead><tbody>';
-    rows.forEach(function(t){ var st=taskState(t);
-      html += '<tr><td><div>'+esc(t.name||'—')+'</div><div class="cmd" title="'+esc(t.command||'')+'">'+esc(String(t.command||'').split('/').pop()||'')+'</div></td>'
+    rows.forEach(function(t){
+      var st=taskState(t);
+      var cmd=String(t.command||'').split('/').pop();
+      var res=t.last_result ? esc(t.last_result)+(t.last_duration_sec?' · '+fmtInt(t.last_duration_sec)+'s':'') : '—';
+      html += '<tr><td><div>'+esc(t.name||'—')+'</div><div class="cmd" title="'+esc(t.command||'')+'">'+esc(cmd)+'</div></td>'
             + '<td><span class="pill '+st.cls+'">'+esc(st.label)+'</span></td>'
             + '<td class="num">'+fmtInt(t.today_beans||0)+'</td>'
-            + '<td class="cmd" title="'+esc(t.last_exec||t.last_log_time||'')+'">'+(t.last_result?esc(t.last_result)+(t.last_duration_sec?' · '+fmtInt(t.last_duration_sec)+'s':''):'—')+'</td></tr>'; });
+            + '<td class="cmd" title="'+esc(t.last_exec||t.last_log_time||'')+'">'+res+'</td></tr>';
+    });
     html += '</tbody></table></div></div>';
     $('tab-tasks').innerHTML=html;
-    Array.prototype.forEach.call($('tab-tasks').querySelectorAll('.chip[data-f]'), function(b){ b.addEventListener('click', function(){ state.taskFilter=b.getAttribute('data-f'); renderTasks(); }); });
-    var si=$('taskSearch'); if(si){ si.addEventListener('input', function(){ state.taskQuery=si.value; renderTasks(); }); }
+    Array.prototype.forEach.call($('tab-tasks').querySelectorAll('.chip[data-f]'), function(b){
+      b.addEventListener('click', function(){ state.taskFilter=b.getAttribute('data-f'); renderTasks(); });
+    });
+    var si=$('taskSearch');
+    if(si){ si.addEventListener('input', function(){ state.taskQuery=si.value; renderTasks(); si.focus(); }); }
   }
 
   function renderActivity(){
