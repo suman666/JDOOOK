@@ -212,6 +212,10 @@ details.log summary>span:first-child{overflow:hidden;text-overflow:ellipsis;whit
 /* == 小字行不折行 2026-12-30 == */
 .smallline{display:flex;flex-wrap:wrap;gap:6px 14px;line-height:1.6}
 .smallline span{white-space:nowrap}
+
+.chip[data-f]{cursor:pointer;transition:transform .12s ease,background .12s ease,border-color .12s ease}
+.chip[data-f]:hover{transform:translateY(-1px);background:rgba(79,141,247,.16);border-color:rgba(79,141,247,.38)}
+.chip.on{background:rgba(79,141,247,.22);border-color:rgba(79,141,247,.55);color:var(--text)}
 </style>
 </head>
 <body>
@@ -470,10 +474,10 @@ details.log summary>span:first-child{overflow:hidden;text-overflow:ellipsis;whit
       var pct=function(x){ return total?Math.round(x*100/total*10)/10:0; };
       html += '<div class="card"><h2>任务完成 <small>最新日志口径</small></h2>';
       html += '<div class="chips">'
-        + '<span class="chip">有效 <b>'+total+'</b></span>'
-        + '<span class="chip ok">成功 <b>'+full+'</b></span>'
-        + '<span class="chip '+(fail?'bad':'mute')+'">失败 <b>'+fail+'</b></span>'
-        + '<span class="chip mute">未运行 <b>'+nr+'</b></span>'
+        + '<span class="chip" data-f="all" title="查看全部任务">有效 <b>'+total+'</b></span>'
+        + '<span class="chip ok" data-f="success" title="只看成功">成功 <b>'+full+'</b></span>'
+        + '<span class="chip '+(fail?'bad':'mute')+'" data-f="fail" title="只看失败">失败 <b>'+fail+'</b></span>'
+        + '<span class="chip mute" data-f="notrun" title="只看未运行">未运行 <b>'+nr+'</b></span>'
         + (unk ? '<span class="chip mute">未判定 <b>'+unk+'</b></span>' : '')
         + '</div>';
       html += '<div class="segbar">'+ (total? '<div class="seg s" style="width:'+pct(full)+'%"></div><div class="seg f" style="width:'+pct(fail)+'%"></div><div class="seg n" style="width:'+pct(nr)+'%"></div>':'') +'</div>';
@@ -492,12 +496,6 @@ details.log summary>span:first-child{overflow:hidden;text-overflow:ellipsis;whit
     html += metricCard('归档范围', (p.history_range&&p.history_range[0]&&p.history_range[1])?fmtDate(p.history_range[0])+' ~ '+fmtDate(p.history_range[1]):'—', 'range', '收益历史');
     html += '</div></div>';
 
-    var trendDates=[]; for(var i=13;i>=0;i--) trendDates.push(shiftDate(todayStr,-i));
-    var series=trendDates.map(function(d){return {date:d,beans:dayTotal(d,sp).total.beans};});
-    var maxBeans=Math.max.apply(null,series.map(function(x){return x.beans;}).concat([1]));
-    html += '<div class="card"><h2>近 14 天京豆 <small>'+(state.selected==='all'?'全部账号':'当前账号')+'</small></h2><div class="bars">';
-    series.forEach(function(x){ var h=maxBeans?Math.max(0,Math.round(x.beans/maxBeans*100)):0; html += '<div class="barcol"><div class="barval">'+(x.beans?fmtInt(x.beans):'0')+'</div><div class="bartrack"><div class="barfill" style="height:'+h+'%"></div></div><div class="axis">'+fmtDate(x.date)+'</div></div>'; });
-    html += '</div><div class="hero-note">归档从 '+esc(fmtDate(p.history_range&&p.history_range[0])||'今天')+' 开始，历史上限 180 天；空白天 = 无收益记录。</div></div>';
 
     html += renderAccountCompare(todayStr, sp);
 
@@ -517,6 +515,9 @@ details.log summary>span:first-child{overflow:hidden;text-overflow:ellipsis;whit
     html += '</tbody></table></div></div>';
 
     $('tab-overview').innerHTML=html;
+    Array.prototype.forEach.call($('tab-overview').querySelectorAll('.chip[data-f]'), function(b){
+      b.addEventListener('click', function(){ state.taskFilter=b.getAttribute('data-f'); switchTab('tasks'); renderTasks(); });
+    });
   }
 
   function renderTasks(){
@@ -536,9 +537,8 @@ details.log summary>span:first-child{overflow:hidden;text-overflow:ellipsis;whit
     html += '<span class="chip mute">未运行 <b>'+counts.notrun+'</b></span>';
     if(counts.unknown) html += '<span class="chip mute">未判定 <b>'+counts.unknown+'</b></span>';
     html += '</div>';
-    html += '<div class="card"><details class="fold"><summary><h2 style="display:inline">任务明细 <small>'+counts.all+' 条 · 点开展开</small></h2></summary>';
+    html += '<div class="card"><h2>任务明细 <small>'+counts.all+' 条</small></h2>';
     html += '<div class="filterbar">';
-    [['all','全部 '+counts.all],['fail','失败 '+counts.fail],['notrun','未运行 '+counts.notrun],['success','成功 '+counts.success]].forEach(function(x){ html += '<button class="fbtn'+(state.taskFilter===x[0]?' on':'')+'" data-f="'+x[0]+'" type="button">'+esc(x[1])+'</button>'; });
     html += '<input id="taskSearch" class="searchbox" placeholder="搜索任务名…" value="'+esc(state.taskQuery||'')+'">';
     html += '</div>';
     html += '<div class="tablewrap"><table><thead><tr><th>任务</th><th>状态</th><th class="num">今日京豆</th><th>最近结果</th></tr></thead><tbody>';
@@ -547,9 +547,9 @@ details.log summary>span:first-child{overflow:hidden;text-overflow:ellipsis;whit
             + '<td><span class="pill '+st.cls+'">'+esc(st.label)+'</span></td>'
             + '<td class="num">'+fmtInt(t.today_beans||0)+'</td>'
             + '<td class="cmd" title="'+esc(t.last_exec||t.last_log_time||'')+'">'+(t.last_result?esc(t.last_result)+(t.last_duration_sec?' · '+fmtInt(t.last_duration_sec)+'s':''):'—')+'</td></tr>'; });
-    html += '</tbody></table></div></details></div>';
+    html += '</tbody></table></div></div>';
     $('tab-tasks').innerHTML=html;
-    Array.prototype.forEach.call($('tab-tasks').querySelectorAll('.fbtn'), function(b){ b.addEventListener('click', function(){ state.taskFilter=b.getAttribute('data-f'); renderTasks(); }); });
+    Array.prototype.forEach.call($('tab-tasks').querySelectorAll('.chip[data-f]'), function(b){ b.addEventListener('click', function(){ state.taskFilter=b.getAttribute('data-f'); renderTasks(); }); });
     var si=$('taskSearch'); if(si){ si.addEventListener('input', function(){ state.taskQuery=si.value; renderTasks(); }); }
   }
 
