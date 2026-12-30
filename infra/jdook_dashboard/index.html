@@ -896,7 +896,7 @@ details.log summary>span:first-child{overflow:hidden;text-overflow:ellipsis;whit
     $('copyDetail').addEventListener('click', function(){ summCopy(summDetailText(), this); });
   }
 
-  function renderFooter(){ var p=state.payload; $('footer').innerHTML='JDOOOK 收益面板 · 只读 · 数据生成于 '+esc(p.generated_at||'')+'<br>页面每 30 秒自动拉取最新数据；青龙「JDOOOK收益面板-刷新」每分钟刷新数据。'; }
+  function renderFooter(){ var p=state.payload; $('footer').innerHTML='JDOOOK 收益面板 · 只读 · 数据生成于 '+esc(p.generated_at||'')+'<br>页面每 30 秒自动拉取最新数据；青龙「JDOOOK收益面板-刷新」每 5 分钟重建数据。'; }
   function render(){ var p=state.payload; if(!p) return; document.getElementById('pageTitle').textContent=p.title||'JDOOOK 收益面板'; $('dataStamp').textContent='数据生成：'+esc(p.generated_at||'—'); renderWarn(); renderAccountSelect(); renderOverview(); renderTasks(); renderActivity(); renderLogs(); renderSummary(); renderFooter(); switchTab(state.tab); }
   function switchTab(tab){ state.tab=tab; document.querySelectorAll('.tab').forEach(function(b){ b.classList.toggle('active', b.getAttribute('data-tab')===tab); }); document.querySelectorAll('.section').forEach(function(s){ s.classList.toggle('active', s.id==='tab-'+tab); }); if(tab==='summary') summFit($('summaryText')); window.scrollTo({top:0,behavior:'smooth'}); }
 
@@ -931,5 +931,5 @@ details.log summary>span:first-child{overflow:hidden;text-overflow:ellipsis;whit
   }, 30000);
 })();
 </script>
-<div style="text-align:center;color:#6b7789;font-size:11px;padding:14px 0 22px">UI 20261230-1950</div></body>
+<div style="text-align:center;color:#6b7789;font-size:11px;padding:14px 0 22px">UI 20261230-1948</div></body>
 </html>
