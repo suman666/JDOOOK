@@ -252,6 +252,12 @@ details.log summary>span:first-child{overflow:hidden;text-overflow:ellipsis;whit
 .cmp-scroll{width:100%;max-width:100%}
 .cmp-legend{max-width:100%}
 .card{min-width:0}
+
+.grid4{align-items:stretch}
+.metric{display:flex;flex-direction:column;justify-content:flex-start;height:100%}
+.metric .val.sm{font-size:19px!important;line-height:1.3;white-space:nowrap}
+.cmp-legend{display:grid!important;grid-template-columns:1fr 1fr;gap:8px 10px}
+.cmp-legend span{min-width:0}
 </style>
 </head>
 <body>
@@ -388,15 +394,21 @@ details.log summary>span:first-child{overflow:hidden;text-overflow:ellipsis;whit
              +'<ellipse cx="14.8" cy="12.6" rx="2.3" ry="1.6" transform="rotate(32 14.8 12.6)" fill="currentColor"/>'
              +'<ellipse cx="12" cy="5.2" rx="1.9" ry="2.6" fill="currentColor"/></svg>';
     if(s.indexOf('累计')>=0)
-      return w+'<circle cx="12" cy="9" r="5.2" fill="currentColor"/><path d="M4.4 20c1.4-3.2 4.2-5 7.6-5s6.2 1.8 7.6 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
+      return w+'<ellipse cx="12" cy="8.4" rx="7" ry="3.2" stroke="currentColor" stroke-width="1.6"/>'
+             +'<path d="M5 8.4v4c0 1.8 3.1 3.2 7 3.2s7-1.4 7-3.2v-4" stroke="currentColor" stroke-width="1.6"/>'
+             +'<path d="M5 12.4v4c0 1.8 3.1 3.2 7 3.2s7-1.4 7-3.2v-4" stroke="currentColor" stroke-width="1.6" opacity=".55"/></svg>';
     if(s.indexOf('日均')>=0 || s.indexOf('平均')>=0)
       return w+'<path d="M4 16.5l4.2-5.2 3.4 3 4.2-6 4.2 3.4" stroke="currentColor" stroke-width="1.9" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
     if(s.indexOf('活动')>=0)
       return w+'<rect x="3.6" y="5.4" width="16.8" height="15" rx="2.6" stroke="currentColor" stroke-width="1.7"/>'
              +'<path d="M3.6 10h16.8M8.4 3.6v3.6M15.6 3.6v3.6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>';
-    if(s.indexOf('天数')>=0 || s.indexOf('记录')>=0 || s.indexOf('范围')>=0)
-      return w+'<circle cx="12" cy="12" r="8.2" stroke="currentColor" stroke-width="1.7"/>'
-             +'<path d="M12 7.4V12l3.2 2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>';
+    if(s.indexOf('范围')>=0)
+      return w+'<rect x="3.6" y="5.6" width="16.8" height="14.6" rx="2.4" stroke="currentColor" stroke-width="1.6"/>'
+             +'<path d="M8.2 3.8v3.4M15.8 3.8v3.4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>'
+             +'<path d="M8 15.4h2.2M13.8 15.4H16M10.9 15.4h2.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
+    if(s.indexOf('天数')>=0 || s.indexOf('记录')>=0)
+      return w+'<rect x="3.6" y="5.6" width="16.8" height="14.6" rx="2.4" stroke="currentColor" stroke-width="1.6"/>'
+             +'<path d="M8.2 3.8v3.4M15.8 3.8v3.4M7.6 13.6l2.4 2.4 4.6-4.9" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
     if(s.indexOf('失败')>=0)
       return w+'<circle cx="12" cy="12" r="8.4" fill="currentColor"/>'
              +'<path d="M9.5 9.5l5 5M14.5 9.5l-5 5" stroke="'+bg+'" stroke-width="1.9" stroke-linecap="round"/></svg>';
@@ -406,7 +418,7 @@ details.log summary>span:first-child{overflow:hidden;text-overflow:ellipsis;whit
     return w+'<circle cx="12" cy="12" r="6.4" fill="currentColor" opacity=".65"/></svg>';
   }
 
-  function metricCard(label,value,tone,caption){ return '<div class="metric '+esc(tone||'')+'"><div class="lbl"><span class="mico">'+metricIcon(label)+'</span>'+esc(label)+'</div><div class="val">'+esc(value)+'</div><div class="cap">'+esc(caption||'')+'</div></div>'; }
+  function metricCard(label,value,tone,caption){ return '<div class="metric '+esc(tone||'')+'"><div class="lbl"><span class="mico">'+metricIcon(label)+'</span>'+esc(label)+'</div><div class="val'+(String(value).length>8?' sm':'')+'">'+esc(value)+'</div><div class="cap">'+esc(caption||'')+'</div></div>'; }
 
   function _pinLabel(a){ return (a && (a.nickname||a.pin)) ? esc(a.nickname||a.pin) : '—'; }
   function _pinsAll(){ var l=(state.payload&&state.payload.accounts)||[]; return l; }
@@ -420,8 +432,8 @@ details.log summary>span:first-child{overflow:hidden;text-overflow:ellipsis;whit
     var colors=_pickColors();
 
     // ---- 1) 趋势折线 ----
-    var DAYW=36;
-    var W=Math.max(300, dates.length*DAYW+34+20), H=250, PL=34, PR=20, PT=18, PB=30;
+    var DAYW=44;
+    var W=Math.max(320, dates.length*DAYW+38+26), H=250, PL=38, PR=26, PT=18, PB=30;
     var series=list.map(function(a,idx){
       return {pin:a.pin,name:(a.nickname||a.pin),color:colors[idx%colors.length],
               vals:dates.map(function(d){ return num(dayTotal(d,[a.pin]).total.beans); })};
@@ -452,7 +464,9 @@ details.log summary>span:first-child{overflow:hidden;text-overflow:ellipsis;whit
     svg='<div class="cmp-scroll">'+svg+'<span class="scrollhint">左右滑动 ›</span></div>';
     var legend='<div class="cmp-legend">'+series.map(function(s){
       var sum=s.vals.reduce(function(a,b){return a+b;},0);
-      return '<span><i class="cmp-dot" style="background:'+s.color+'"></i>'+esc(s.name)+' · 14天 <b style="color:var(--text)">'+fmtInt(sum)+'</b></span>';
+      var days=s.vals.filter(function(v){ return v>0; }).length;
+      return '<span><i class="cmp-dot" style="background:'+s.color+'"></i>'+esc(s.name)
+           + ' · ' + days + '天 <b style="color:var(--text)">'+fmtInt(sum)+'</b></span>';
     }).join('')+'</div>';
 
     // ---- 2) 今日 vs 昨日 ----
@@ -737,5 +751,5 @@ details.log summary>span:first-child{overflow:hidden;text-overflow:ellipsis;whit
   }, 30000);
 })();
 </script>
-</body>
+<div style="text-align:center;color:#6b7789;font-size:11px;padding:14px 0 22px">UI 20261230-1835</div></body>
 </html>
