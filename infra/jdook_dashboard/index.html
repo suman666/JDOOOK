@@ -85,7 +85,7 @@ td.date{white-space:nowrap;color:var(--muted)}
 .accttitle{font-size:15px;font-weight:650;word-break:break-all}
 .empty{color:var(--muted);padding:30px 10px;text-align:center}
 .hero-note{color:var(--muted);font-size:12px;margin:9px 0 0}
-.summarybox{width:100%;min-height:230px;background:var(--card2);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:13px;line-height:1.7;resize:vertical}
+.summarybox{width:100%;min-height:252px;background:var(--card2);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:13px;line-height:1.7;resize:vertical}
 .buttons{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 details.log{border:1px solid var(--line);border-radius:12px;background:var(--card2);margin-bottom:10px;overflow:hidden}
 details.log summary{cursor:pointer;padding:12px 14px;display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap;list-style:none}
@@ -142,12 +142,30 @@ pre.logbody{margin:0;padding:13px 14px;white-space:pre-wrap;word-break:break-wor
 .cmp-svg .val{fill:var(--text);font-size:10.5px;font-weight:600}
 .cmp-svg polyline{fill:none;stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
 .cmp-svg circle{stroke:var(--card);stroke-width:1.5}
-.cmp-row{display:grid;grid-template-columns:96px 1fr 108px;align-items:center;gap:10px;margin:7px 0}
+.cmp-row{display:grid;grid-template-columns:96px 1fr 124px;align-items:center;gap:10px;margin:7px 0}
 .cmp-name{font-size:12.5px;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cmp-track{height:14px;border-radius:8px;background:rgba(130,155,190,.13);overflow:hidden}
 .cmp-fill{height:100%;border-radius:8px}
-.cmp-num{font-size:12.5px;text-align:right;color:var(--text)}
-.cmp-delta{font-size:11.5px;margin-left:6px}
+.cmp-num{font-size:12.5px;color:var(--text);display:grid;grid-template-columns:1fr auto;gap:5px;align-items:baseline;justify-items:end;font-variant-numeric:tabular-nums;-webkit-font-feature-settings:"tnum" 1;font-feature-settings:"tnum" 1}
+.cmp-num>i{font-style:normal;font-variant-numeric:tabular-nums}
+.cmp-delta{font-size:11.5px;margin-left:0;min-width:48px;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+/* Y 轴固定层 */
+@media (max-width:820px){
+  .cmp-hint{display:block!important}
+  .heat{font-size:11.5px;border-spacing:3px}
+  .heat th{font-size:10.5px;padding:2px 2px}
+  .heat td{padding:5px 3px}
+  .heat td:first-child{max-width:84px;font-size:11px}
+  .heat-legend .hb{width:96px}
+}
+.cmp-line{display:flex;align-items:flex-start;width:100%;max-width:100%;min-width:0}
+.cmp-yaxis{flex:0 0 auto;position:relative;z-index:3;background:var(--card)}
+.cmp-line .cmp-scroll{flex:1 1 auto;min-width:0;width:auto;max-width:100%}
+.cmp-yax .axis{fill:var(--muted);font-size:10.5px}
+/* 热力图例 */
+.heat-legend{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:8px 2px 0;font-size:11.5px;color:var(--muted)}
+.heat-legend .hb{display:inline-block;height:8px;width:132px;border-radius:4px;background:linear-gradient(90deg,rgba(79,141,247,.14),rgba(79,141,247,.90))}
+.heat .hm{color:#fff;font-weight:600}
 .up{color:var(--green)}.down{color:var(--red)}.flat{color:var(--muted)}
 .heat{width:100%;border-collapse:separate;border-spacing:4px;font-size:12px}
 .heat th{color:var(--muted);font-weight:500;text-align:center;padding:2px 4px;white-space:nowrap}
@@ -189,7 +207,7 @@ details.log summary>span:first-child{overflow:hidden;text-overflow:ellipsis;whit
   .metric{padding:11px 12px!important;min-height:auto!important}
   .metric .big,.metric b{font-size:25px!important;line-height:1.15}
   .metric .lbl,.metric small{font-size:11px!important}
-  .cmp-row{grid-template-columns:82px 1fr 92px;gap:8px;margin:6px 0}
+  .cmp-row{grid-template-columns:82px 1fr 112px;gap:8px;margin:6px 0}
   .cmp-num{font-size:12px}
   th,td{font-size:11.8px;padding:7px 7px}
 }
@@ -238,7 +256,8 @@ details.log summary>span:first-child{overflow:hidden;text-overflow:ellipsis;whit
 .cmp-scroll::-webkit-scrollbar{height:6px}
 .cmp-scroll::-webkit-scrollbar-thumb{background:rgba(130,155,190,.28);border-radius:3px}
 .cmp-svg{display:block;max-width:none}
-.scrollhint{position:absolute;right:8px;top:-18px;font-size:11px;color:var(--muted);opacity:.8}
+.scrollhint{display:none}
+.cmp-hint{display:none;text-align:right;font-size:11px;color:var(--muted);opacity:.85;margin:0 2px 4px}
 
 .mico .mi{width:18px;height:18px;display:block}
 .mico{width:26px;height:26px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center}
@@ -268,6 +287,20 @@ details.log summary>span:first-child{overflow:hidden;text-overflow:ellipsis;whit
 @media (max-width:820px){ .metric .val{font-size:24px!important} .metric{padding:12px!important} }
 
 .cmp-legend .lv{font-weight:700;color:var(--text);text-decoration:none!important}
+
+/* ==== 汇总页 2026-12-30 ==== */
+.sum-actions{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 10px}
+.sum-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;font-size:12px;color:var(--muted);margin:0 0 8px}
+.sum-head b{color:var(--text);font-weight:600;font-variant-numeric:tabular-nums}
+@media (max-width:820px){
+  .sum-acct th,.sum-acct td{padding:9px 6px;font-size:12.5px}
+  .sum-acct .c-act,.sum-acct .c-pct{display:none}
+  .sum-acct td:first-child{max-width:96px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .sum-actions .btn{flex:1 1 auto}
+}
+.sum-total td{font-weight:700;color:var(--text);border-top:1px solid rgba(130,155,190,.22);border-bottom:none}
+.sum-total td:first-child{color:var(--muted);font-weight:500}
+.heat-legend .hb{background:linear-gradient(90deg,rgba(79,141,247,.10),rgba(79,141,247,.64))}
 </style>
 </head>
 <body>
@@ -443,7 +476,7 @@ details.log summary>span:first-child{overflow:hidden;text-overflow:ellipsis;whit
 
     // ---- 1) 趋势折线 ----
     var DAYW=42;
-    var W=Math.max(320, dates.length*DAYW+28+6), H=250, PL=28, PR=6, PT=18, PB=30;
+    var W=Math.max(300, dates.length*DAYW+24), H=250, PL=16, PR=8, PT=18, PB=30;
     var series=list.map(function(a,idx){
       return {pin:a.pin,name:(a.nickname||a.pin),color:colors[idx%colors.length],
               vals:dates.map(function(d){ return num(dayTotal(d,[a.pin]).total.beans); })};
@@ -452,10 +485,12 @@ details.log summary>span:first-child{overflow:hidden;text-overflow:ellipsis;whit
     maxV=Math.ceil(maxV*1.15);
     function X(idx){ return PL+(W-PL-PR)*(dates.length<=1?0:idx/(dates.length-1)); }
     function Y(v){ return PT+(H-PT-PB)*(1-(v/maxV)); }
+    var AX=36;
+    var yax='<svg class="cmp-svg cmp-yax" width="'+AX+'" height="'+H+'" viewBox="0 0 '+AX+' '+H+'" aria-hidden="true">';
     var svg='<svg class="cmp-svg" width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="近14天各账号京豆趋势">';
     for(i=0;i<=4;i++){ var gy=PT+(H-PT-PB)*(i/4), gv=Math.round(maxV*(1-i/4));
       svg+='<line class="grid" x1="'+PL+'" y1="'+gy.toFixed(1)+'" x2="'+(W-PR)+'" y2="'+gy.toFixed(1)+'"/>';
-      svg+='<text class="axis" x="4" y="'+(gy+3.5).toFixed(1)+'">'+fmtInt(gv)+'</text>';
+      yax+='<text class="axis" x="'+(AX-6)+'" y="'+(gy+3.5).toFixed(1)+'" text-anchor="end">'+fmtInt(gv)+'</text>';
     }
     dates.forEach(function(d,idx){ if(idx%2===0||idx===dates.length-1){
       var anc=(idx>=dates.length-2)?'end':'middle';
@@ -471,7 +506,10 @@ details.log summary>span:first-child{overflow:hidden;text-overflow:ellipsis;whit
       });
     });
     svg+='</svg>';
-    svg='<div class="cmp-scroll">'+svg+'<span class="scrollhint">左右滑动 ›</span></div>';
+    yax+='</svg>';
+    var chart='<div class="cmp-hint">左右滑动查看全部 '+dates.length+' 天 ›</div>'
+            + '<div class="cmp-line"><div class="cmp-yaxis">'+yax+'</div>'
+            + '<div class="cmp-scroll">'+svg+'</div></div>';
     var legend='<div class="cmp-legend">'+series.map(function(s){
       var sum=s.vals.reduce(function(a,b){return a+b;},0);
       var days=s.vals.filter(function(v){ return v>0; }).length;
@@ -491,7 +529,7 @@ details.log summary>span:first-child{overflow:hidden;text-overflow:ellipsis;whit
       var cls=r.d>0?'up':(r.d<0?'down':'flat'), sign=r.d>0?'▲ +':(r.d<0?'▼ ':'± ');
       return '<div class="cmp-row"><div class="cmp-name" title="'+esc(r.name)+'">'+esc(r.name)+'</div>'
            + '<div class="cmp-track"><div class="cmp-fill" style="width:'+w+'%;background:'+color+'"></div></div>'
-           + '<div class="cmp-num">'+fmtInt(r.t)+'<span class="cmp-delta '+cls+'">'+sign+fmtInt(Math.abs(r.d))+'</span></div></div>';
+           + '<div class="cmp-num"><i>'+fmtInt(r.t)+'</i><span class="cmp-delta '+cls+'">'+sign+fmtInt(Math.abs(r.d))+'</span></div></div>';
     }).join('');
 
     // ---- 3) 脚本 × 账号 热力 ----
@@ -507,7 +545,11 @@ details.log summary>span:first-child{overflow:hidden;text-overflow:ellipsis;whit
     var topSc=Object.keys(scTotal).sort(function(x,y){return scTotal[y]-scTotal[x];}).slice(0,8);
     var heat='';
     if(topSc.length){
-      var maxCell=1; topSc.forEach(function(sc){ Object.keys(scMap[sc]).forEach(function(p){ if(scMap[sc][p]>maxCell) maxCell=scMap[sc][p]; }); });
+      var rowMax={}, rowMin={};
+      topSc.forEach(function(sc){ var _m=1, _lo=0;
+        list.forEach(function(a){ var _b=scMap[sc][a.pin]||0;
+          if(_b>_m) _m=_b; if(_b>0 && (!_lo || _b<_lo)) _lo=_b; });
+        rowMax[sc]=_m; rowMin[sc]=_lo; });
       heat='<div class="tablewrap"><table class="heat"><thead><tr><th>活动 \\ 账号</th>'
         + list.map(function(a){ return '<th>'+_pinLabel(a)+'</th>'; }).join('') + '</tr></thead><tbody>';
       topSc.forEach(function(sc){
@@ -515,18 +557,19 @@ details.log summary>span:first-child{overflow:hidden;text-overflow:ellipsis;whit
         list.forEach(function(a){
           var v=scMap[sc][a.pin]||0;
           if(!v){ heat+='<td class="z">·</td>'; return; }
-          var alpha=0.16+0.72*(v/maxCell);
-          heat+='<td style="background:rgba(79,141,247,'+alpha.toFixed(2)+')" title="'+esc(sc)+' / '+esc(a.nickname||a.pin)+'：'+v+' 京豆">'+v+'</td>';
+          var lo=rowMin[sc], hi=rowMax[sc], ratio=(hi>lo)?((v-lo)/(hi-lo)):1;
+          var alpha=0.10+0.54*ratio;
+          heat+='<td class="'+(alpha>0.40?'hm':'')+'" style="background:rgba(79,141,247,'+alpha.toFixed(2)+')" title="'+esc(sc)+' / '+esc(a.nickname||a.pin)+'：'+v+' 京豆（行内相对 '+Math.round(ratio*100)+'%）">'+v+'</td>';
         });
         heat+='</tr>';
       });
-      heat+='</tbody></table></div>';
+      heat+='</tbody></table></div><div class="heat-legend"><span>低</span><i class="hb"></i><span>高</span><span style="opacity:.62">行内相对</span></div>';
     }
 
     var html='<div class="card"><h2>账号收益对比 <small>趋势 · 今日 · 活动分布</small></h2><div class="cmp-wrap">';
-    html+='<div>'+legend+svg+'</div>';
+    html+='<div>'+legend+chart+'</div>';
     html+='<div><div class="smallline" style="margin-bottom:4px"><span>今日各账号京豆（右侧为较昨日变化）</span></div>'+rows+'</div>';
-    if(heat){ html+='<div><div class="smallline" style="margin-bottom:4px"><span>今日活动分布（颜色越深收益越高，· 表示该号此项为 0）</span></div>'+heat+'</div>'; }
+    if(heat){ html+='<div><div class="smallline" style="margin-bottom:4px"><span>今日活动分布（每行内部相对上色，· 表示该号此项为 0）</span></div>'+heat+'</div>'; }
     html+='</div></div>';
     return html;
   }
@@ -700,35 +743,162 @@ details.log summary>span:first-child{overflow:hidden;text-overflow:ellipsis;whit
     });
   }
 
-  function buildSummaryText(){
-    var p=state.payload, sp=pins(), td=dayTotal(today(),sp).total;
-    var acts=dayTotal(today(),sp).activities;
-    var top=Object.keys(acts).map(function(n){return {name:n,m:acts[n]};}).filter(function(x){return x.m.beans>0;}).sort(function(a,b){return b.m.beans-a.m.beans;}).slice(0,5).map(function(x){return x.name+' '+fmtInt(x.m.beans);});
-    var ts=p.tasks_summary||{}; var lines=[];
-    lines.push('JDOOOK 每日汇总 '+today()); lines.push('');
-    lines.push('- 账号：'+(sp.length?sp.join('、'):'无'));
-    lines.push('- 京豆：'+fmtInt(td.beans)+'（≈'+fmtMoney(td.beans/100)+'）');
-    lines.push('- 水滴：'+fmtInt(td.water)+'，收获：'+fmtInt(td.harvest));
-    lines.push('- 红包：'+fmtMoney(td.red));
-    var tc=p.task_completion||{};
-    if(ts.available) lines.push('- 任务：成功 '+(tc.success||0)+' / 失败 '+(tc.fail||0)+' / 未运行 '+(tc.not_run||0)+' / 未判定 '+(tc.unknown||0)+'（共 '+(tc.total||ts.total_tasks||0)+' 个有效任务，已排除 '+((ts.excluded_tasks||[]).length)+' 个核查/服务任务）');
-    lines.push(''); lines.push('**收益 Top：** '+(top.length?top.join('、'):'暂无'));
-    return lines.join('\n');
+  function summAccounts(pinList){
+    var p=state.payload, t=today(), y=shiftDate(t,-1);
+    var accs=(p.accounts||[]).filter(function(a){ return pinList.indexOf(a.pin)>=0; });
+    return accs.map(function(a){
+      var d=dayTotal(t,[a.pin]), yd=dayTotal(y,[a.pin]);
+      return {pin:a.pin, name:(a.nickname||maskPin(a.pin)), total:d.total, yest:yd.total,
+              acts:countActivity(d.activities)};
+    });
   }
+  function summTaskLine(){
+    var p=state.payload||{}, ts=p.tasks_summary||{}, tc=p.task_completion||{};
+    if(ts.available){
+      var ok=num(ts.fully_success_tasks!=null?ts.fully_success_tasks:ts.success_tasks),
+          part=num(ts.partial_failed_tasks), bad=num(ts.failed_tasks),
+          nr=num(ts.not_run_tasks!=null?ts.not_run_tasks:tc.not_run), all=num(ts.total_tasks),
+          ex=((ts.excluded_tasks||[]).length);
+      return '成功 '+ok+' / 部分失败 '+part+' / 失败 '+bad+' / 未运行 '+nr+'（共 '+all+' 个有效任务，已排除 '+ex+' 个核查/服务任务）';
+    }
+    if(tc.total) return '成功 '+num(tc.success)+' / 失败 '+num(tc.fail)+' / 未运行 '+num(tc.not_run)+' / 未判定 '+num(tc.unknown)+'（共 '+num(tc.total)+' 个有效任务）';
+    return '任务状态未读取';
+  }
+  function summTop(activities, n){
+    return Object.keys(activities||{}).map(function(k){ return {name:k, m:activities[k]}; })
+      .filter(function(x){ return num(x.m.beans)>0||num(x.m.red)>0||num(x.m.water)>0; })
+      .sort(function(a,b){ return (num(b.m.beans)-num(a.m.beans))||(num(b.m.water)-num(a.m.water)); })
+      .slice(0, n||5).map(function(x){ return x.name; });
+  }
+  function summTitle(){
+    var p=state.payload||{}, sp=pins(), tot=dayTotal(today(),sp).total;
+    var ts=p.tasks_summary||{}, tc=p.task_completion||{};
+    var ok=num(ts.fully_success_tasks!=null?ts.fully_success_tasks:ts.success_tasks),
+        all=num(ts.total_tasks);
+    if(!all){ ok=num(tc.success); all=num(tc.total); }
+    return 'JDOOOK '+today()+' 京豆'+Math.round(num(tot.beans))+' 水滴'+Math.round(num(tot.water))+' 成功'+ok+'/'+all;
+  }
+  function summPushText(){
+    var sp=pins(), t=today(), dd=dayTotal(t,sp), tot=dd.total;
+    var top=summTop(dd.activities,5), L=[];
+    L.push('**JDOOOK 每日汇总 '+t+'**');
+    L.push('');
+    L.push('- 账号：'+(sp.length?sp.join('、'):'无'));
+    L.push('- 京豆：'+Math.round(num(tot.beans))+'（≈¥'+(num(tot.beans)/100).toFixed(2)+'）');
+    L.push('- 水滴：'+Math.round(num(tot.water))+'，收获：'+Math.round(num(tot.harvest)));
+    L.push('- 红包：¥'+num(tot.red).toFixed(2));
+    L.push('- 脚本：'+summTaskLine());
+    L.push('');
+    L.push('**收益 Top：** '+(top.length?top.join('、'):'暂无'));
+    return L.join('\n');
+  }
+  function summPushTextPlain(){ return summPushText().split('**').join(''); }
+  function summDetailText(){
+    var sp=pins(), t=today();
+    var out=[summPushTextPlain(), '', '———— 分账号（'+t+'）————'];
+    summAccounts(sp).forEach(function(r){
+      var diff=num(r.total.beans)-num(r.yest.beans);
+      var sign=diff>0?'▲ +':(diff<0?'▼ -':'± ');
+      out.push(r.name+'：京豆 '+Math.round(num(r.total.beans))+'（≈¥'+(num(r.total.beans)/100).toFixed(2)+'）'
+        +' 红包 ¥'+num(r.total.red).toFixed(2)
+        +' 水滴 '+Math.round(num(r.total.water))+'g 收获 '+Math.round(num(r.total.harvest))
+        +' 活动 '+r.acts+' 项 较昨日 '+sign+Math.round(Math.abs(diff)));
+    });
+    out.push('');
+    out.push('———— 近 7 天 ————');
+    var sum={beans:0, red:0, water:0, harvest:0};
+    for(var i=6;i>=0;i--){
+      var dt=shiftDate(t,-i), tt=dayTotal(dt,sp).total;
+      sum.beans+=num(tt.beans); sum.red+=num(tt.red); sum.water+=num(tt.water); sum.harvest+=num(tt.harvest);
+      out.push(dt.slice(5)+' 京豆 '+Math.round(num(tt.beans))+' 红包 ¥'+num(tt.red).toFixed(2)
+        +' 水滴 '+Math.round(num(tt.water))+'g 收获 '+Math.round(num(tt.harvest)));
+    }
+    out.push('合计   京豆 '+Math.round(sum.beans)+' 红包 ¥'+sum.red.toFixed(2)
+      +' 水滴 '+Math.round(sum.water)+'g 收获 '+Math.round(sum.harvest));
+    return out.join('\n');
+  }
+  function summFit(ta){ if(!ta) return; try{ ta.style.height='auto';
+      ta.style.height=Math.max(252, Math.min(560, ta.scrollHeight+8))+'px'; }catch(e){} }
+  function summCopy(text, btn){
+    var ta=$('summaryText');
+    if(ta){ ta.value=text; summFit(ta); ta.focus(); try{ ta.select(); ta.setSelectionRange(0, ta.value.length); ta.scrollTop=0; }catch(e){} }
+    var ok=false; try{ ok=document.execCommand('copy'); }catch(e){}
+    if(!ok && navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(text).catch(function(){}); }
+    if(btn){ if(!btn.getAttribute('data-label')) btn.setAttribute('data-label', btn.textContent);
+      btn.textContent='已复制'; setTimeout(function(){ btn.textContent=btn.getAttribute('data-label'); }, 1400); }
+  }
+
   function renderSummary(){
-    var html='<div class="card"><h2>每日汇总 <small>可复制到群聊/笔记</small></h2>';
-    html+='<button id="genSummary" class="btn primary" type="button">生成汇总文本</button>';
-    html+='<textarea id="summaryText" class="summarybox" style="margin-top:12px" readonly placeholder="点「生成汇总文本」"></textarea>';
-    html+='<div class="buttons"><button id="copySummary" class="btn" type="button">复制</button><span class="pill">WxPusher 自动推送由青龙任务完成</span></div>';
-    html+='<p class="hero-note">推送任务：青龙定时任务 <code>JDOOOK收益面板-推送</code>，需要配置环境变量 <code>WXPUSHER_SPT</code>。默认每天 23:55 推送。</p></div>';
+    var p=state.payload, t=today(), sp=pins();
+    var accs=summAccounts(sp), dd=dayTotal(t,sp), tot=dd.total;
+    var base=num(tot.beans)||1;
+    var rows=accs.map(function(r){
+      var diff=num(r.total.beans)-num(r.yest.beans);
+      var cls=diff>0?'up':(diff<0?'down':'flat');
+      var sign=diff>0?'▲ +':(diff<0?'▼ ':'± ');
+      var pct=Math.round(num(r.total.beans)/base*100);
+      return '<tr><td>'+esc(r.name)+'</td>'
+        +'<td class="num">'+fmtInt(r.total.beans)+'</td>'
+        +'<td class="num"><span class="'+cls+'">'+sign+fmtInt(Math.abs(diff))+'</span></td>'
+        +'<td class="num">'+fmtMoney(r.total.red)+'</td>'
+        +'<td class="num">'+fmtInt(r.total.water)+'g</td>'
+        +'<td class="num">'+fmtInt(r.total.harvest)+'</td>'
+        +'<td class="num c-act">'+r.acts+'</td>'
+        +'<td class="num c-pct">'+pct+'%</td></tr>';
+    }).join('');
+    var w7=[], s7={beans:0, red:0, water:0, harvest:0}, prev=null;
+    for(var i=6;i>=0;i--){
+      var dt=shiftDate(t,-i), tt=dayTotal(dt,sp).total, b=num(tt.beans);
+      var dfr=(prev===null)?null:(b-prev);
+      var cls2=(dfr===null)?'flat':(dfr>0?'up':(dfr<0?'down':'flat'));
+      var sg2=(dfr===null)?'':(dfr>0?'▲ +':(dfr<0?'▼ ':'± '));
+      w7.push('<tr><td class="date">'+dt.slice(5)+'</td><td class="num">'+fmtInt(b)+'</td>'
+        +'<td class="num">'+fmtMoney(tt.red)+'</td><td class="num">'+fmtInt(tt.water)+'g</td>'
+        +'<td class="num">'+fmtInt(tt.harvest)+'</td>'
+        +'<td class="num">'+(dfr===null?'—':'<span class="'+cls2+'">'+sg2+fmtInt(Math.abs(dfr))+'</span>')+'</td></tr>');
+      s7.beans+=b; s7.red+=num(tt.red); s7.water+=num(tt.water); s7.harvest+=num(tt.harvest);
+      prev=b;
+    }
+
+    var html='';
+    html+='<div class="card"><h2>汇总文本 <small>与 WxPusher 推送同格式</small></h2>';
+    html+='<div class="sum-actions">'
+      +'<button id="copyPush" class="btn primary" type="button">复制推送文本（Markdown）</button>'
+      +'<button id="copyDetail" class="btn" type="button">复制纯文本汇总</button>'
+      +'</div>';
+    html+='<div class="sum-head"><span>推送标题</span><b>'+esc(summTitle())+'</b></div>';
+    html+='<textarea id="summaryText" class="summarybox" readonly></textarea>';
+    html+='<p class="hero-note">「脚本」一行沿用青龙 CrontabStats 口径，与 WxPusher 推送正文逐字一致；任务页胶囊是日志口径，两者统计方式不同属正常。</p></div>';
+
+    html+='<div class="card"><h2>今日分账号 <small>'+t+' · '+accs.length+' 个账号</small></h2>';
+    html+='<div class="tablewrap"><table class="sum-acct"><thead><tr><th>账号</th><th class="num">京豆</th><th class="num">较昨日</th>'
+      +'<th class="num">红包</th><th class="num">水滴</th><th class="num">收获值</th><th class="num c-act">活动</th><th class="num c-pct">占比</th>'
+      +'</tr></thead><tbody>'+(rows||'<tr><td colspan="8" class="empty">暂无数据</td></tr>')+'</tbody>'
+      +'<tfoot><tr class="sum-total"><td>合计</td><td class="num">'+fmtInt(tot.beans)+'</td><td class="num">—</td>'
+      +'<td class="num">'+fmtMoney(tot.red)+'</td><td class="num">'+fmtInt(tot.water)+'g</td>'
+      +'<td class="num">'+fmtInt(tot.harvest)+'</td><td class="num c-act">'+countActivity(dd.activities)+'</td><td class="num c-pct">100%</td>'
+      +'</tr></tfoot></table></div></div>';
+
+    html+='<div class="card"><h2>近 7 天 <small>'+(state.selected==='all'?'全部账号合计':'当前账号')+'</small></h2>';
+    html+='<div class="tablewrap"><table><thead><tr><th>日期</th><th class="num">京豆</th><th class="num">红包</th>'
+      +'<th class="num">水滴</th><th class="num">收获值</th><th class="num">较前日</th></tr></thead><tbody>'
+      +w7.join('')+'</tbody><tfoot><tr class="sum-total"><td>合计</td><td class="num">'+fmtInt(s7.beans)+'</td>'
+      +'<td class="num">'+fmtMoney(s7.red)+'</td><td class="num">'+fmtInt(s7.water)+'g</td>'
+      +'<td class="num">'+fmtInt(s7.harvest)+'</td><td class="num">—</td></tr></tfoot></table></div></div>';
+
+    html+='<div class="card"><h2>自动推送 <small>WxPusher</small></h2>'
+      +'<p class="hero-note">推送任务：青龙定时任务 <code>JDOOK收益面板-推送</code>，需要配置环境变量 <code>WXPUSHER_SPT</code>。'
+      +'默认每天 23:55 推送，正文与上方「复制推送文本」完全一致。</p></div>';
+
     $('tab-summary').innerHTML=html;
-    $('genSummary').addEventListener('click', function(){ $('summaryText').value=buildSummaryText(); });
-    $('copySummary').addEventListener('click', function(){ var ta=$('summaryText'); if(!ta.value) ta.value=buildSummaryText(); ta.select(); ta.setSelectionRange(0,ta.value.length); var ok=false; try{ok=document.execCommand('copy');}catch(e){} if(!ok&&navigator.clipboard) navigator.clipboard.writeText(ta.value).catch(function(){}); var b=$('copySummary'); b.textContent='已复制'; setTimeout(function(){b.textContent='复制';},1200); });
+    $('summaryText').value=summPushText(); summFit($('summaryText'));
+    $('copyPush').addEventListener('click', function(){ summCopy(summPushText(), this); });
+    $('copyDetail').addEventListener('click', function(){ summCopy(summDetailText(), this); });
   }
 
   function renderFooter(){ var p=state.payload; $('footer').innerHTML='JDOOOK 收益面板 · 只读 · 数据生成于 '+esc(p.generated_at||'')+'<br>页面每 30 秒自动拉取最新数据；青龙「JDOOOK收益面板-刷新」每分钟刷新数据。'; }
   function render(){ var p=state.payload; if(!p) return; document.getElementById('pageTitle').textContent=p.title||'JDOOOK 收益面板'; $('dataStamp').textContent='数据生成：'+esc(p.generated_at||'—'); renderWarn(); renderAccountSelect(); renderOverview(); renderTasks(); renderActivity(); renderLogs(); renderSummary(); renderFooter(); switchTab(state.tab); }
-  function switchTab(tab){ state.tab=tab; document.querySelectorAll('.tab').forEach(function(b){ b.classList.toggle('active', b.getAttribute('data-tab')===tab); }); document.querySelectorAll('.section').forEach(function(s){ s.classList.toggle('active', s.id==='tab-'+tab); }); window.scrollTo({top:0,behavior:'smooth'}); }
+  function switchTab(tab){ state.tab=tab; document.querySelectorAll('.tab').forEach(function(b){ b.classList.toggle('active', b.getAttribute('data-tab')===tab); }); document.querySelectorAll('.section').forEach(function(s){ s.classList.toggle('active', s.id==='tab-'+tab); }); if(tab==='summary') summFit($('summaryText')); window.scrollTo({top:0,behavior:'smooth'}); }
 
   async function loadData(autoPassword){
     var res=await fetch('./data.json?ts='+Date.now(),{cache:'no-store'});
@@ -761,5 +931,5 @@ details.log summary>span:first-child{overflow:hidden;text-overflow:ellipsis;whit
   }, 30000);
 })();
 </script>
-<div style="text-align:center;color:#6b7789;font-size:11px;padding:14px 0 22px">UI 20261230-1835</div></body>
+<div style="text-align:center;color:#6b7789;font-size:11px;padding:14px 0 22px">UI 20261230-1950</div></body>
 </html>
